@@ -19,7 +19,7 @@ def alphabetical_bruteforce(target=False, print_attempts="UNSET", length=1, char
     def silent():
         nonlocal length
         while True:
-            for current in list(map(''.join, itertools.product(charset, repeat=length))):
+            for current in map(''.join, itertools.product(charset, repeat=length)):
                 if current == target:
                     print("Found!")
                     return current
@@ -28,7 +28,7 @@ def alphabetical_bruteforce(target=False, print_attempts="UNSET", length=1, char
     def withPrintAttempts():
         nonlocal length
         while True:
-            for current in list(map(''.join, itertools.product(charset, repeat=length))):
+            for current in map(''.join, itertools.product(charset, repeat=length)):
                 print("Trying: {}".format(current))
                 if current == target:
                     print("Found!")
