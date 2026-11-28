@@ -2,6 +2,7 @@
 # `join()` per loop avoided for maximum efficiency
 import itertools
 import time
+import ast
 
 def alphabetical_bruteforce(target=False, print_attempts="UNSET", length=1, charset="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"):
     if target == False:
@@ -9,6 +10,10 @@ def alphabetical_bruteforce(target=False, print_attempts="UNSET", length=1, char
     if print_attempts != True or print_attempts != False:
         while True:
             print_attempts = input("Print attempts? (True/False, case sensitive): ")
+            try:
+                print_attempts = ast.literal_eval(print_attempts)
+            except:
+                pass
             if print_attempts == True or print_attempts == False:
                 break
     def silent():
@@ -35,5 +40,7 @@ def alphabetical_bruteforce(target=False, print_attempts="UNSET", length=1, char
         result = withPrintAttempts()
     else:
         result = silent()
-    print("Time elapsed: {}".format(time.time() - start))
+    elapsed_time = int(time.time() - start)
+    elapsed_time_literal = time.time() - start
+    print("Time elapsed: {} ({})".format(elapsed_time, elapsed_time_literal))
     return result
