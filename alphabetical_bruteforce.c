@@ -5,8 +5,13 @@
 #include <stdbool.h>
 #include <time.h>
 #include <stdint.h>
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <sys/types.h>
+#endif
 
-#define DEFAULT_CHARSET "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+#define DEFAULT_BRUTEFORCE_CHARSET "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 char *alphabetical_bruteforce(
     const char *target,
@@ -102,22 +107,19 @@ char *alphabetical_bruteforce(
 
 int main(void) {
 
-    char *target = NULL;
-    size_t target_capacity = 0;
+    char target_input[4096];
+    char *target = target_input;
 
     char *answer = NULL;
 
     bool print_attempts = false;
     size_t length = 1;
 
-    const char *charset = DEFAULT_CHARSET;
+    const char *charset = DEFAULT_BRUTEFORCE_CHARSET;
 
     printf("Enter target word: ");
 
-    ssize_t read = getline(&target, &target_capacity, stdin);
-
-    if (read < 0) {
-        free(target);
+    if (fgets(target_input, sizeof(target_input), stdin) == NULL) {
         return EXIT_FAILURE;
     }
 
@@ -129,7 +131,6 @@ int main(void) {
         printf("Print attempts? (True/False, case sensitive): ");
 
         if (fgets(input, sizeof(input), stdin) == NULL) {
-            free(target);
             return EXIT_FAILURE;
         }
 
@@ -146,9 +147,14 @@ int main(void) {
         }
     }
 
+#ifdef _WIN32
+    LARGE_INTEGER frequency, start, end;
+    QueryPerformanceFrequency(&frequency);
+    QueryPerformanceCounter(&start);
+#else
     struct timespec start, end;
-
     clock_gettime(CLOCK_MONOTONIC, &start);
+#endif
 
     answer = alphabetical_bruteforce(
         target,
@@ -157,17 +163,25 @@ int main(void) {
         charset
     );
 
+#ifdef _WIN32
+    QueryPerformanceCounter(&end);
+    double elapsed = (double)(end.QuadPart - start.QuadPart) /
+                     (double)frequency.QuadPart;
+#else
     clock_gettime(CLOCK_MONOTONIC, &end);
 
     double elapsed =
         (end.tv_sec - start.tv_sec) +
         (end.tv_nsec - start.tv_nsec) / 1000000000.0;
+#endif
 
     printf("Time elapsed: %ld (%f)\n",
            (long)elapsed, elapsed);
 
     free(answer);
-    free(target);
+
+    printf("Press Enter to exit...");
+    getchar();
 
     return 0;
 }
