@@ -5,9 +5,9 @@ numbers = {}
 for n in range(1, 6):
     print(n)
     numbers[n] = []
-    for x in range(1, 51):
-        for y in range(1, 101):
-            for z in range(1, 101):
+    for x in range(1, 256):
+        for y in range(1, 256):
+            for z in range(1, 256):
                 randn = random.randint(1, 4294967296)
                 if random.uniform(0, 100) < 0.01:
                     numbers[n].append(randn)
