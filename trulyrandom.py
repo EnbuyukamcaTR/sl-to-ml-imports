@@ -22,4 +22,3 @@ for n in range(1, 6):
         continue
 
 print(repr(nums2))
-input()
